@@ -221,7 +221,7 @@ This table might be helpful for seeing where we're at in the development.
 
 | coord | panan 1/4 | my panan | idealised |
 | -- | -- | -- | -- |
-|  z* (ALE) |  :x: | :x: | :x: (-> really cold temps)| 
+|  z* (ALE) |  :x: | :x: | :x: (-> [really cold temps](https://github.com/claireyung/mom6-panAn-iceshelf-tools/issues/5))| 
 |$\sigma$ z* (ALE, no incrop in ice shelf) | :grey_question: seems ok if no grounding line but Olga's sea ice/ice area |  :x:  not stable | :white_check_mark: (even with grounding line) | 
 | layer | :white_check_mark: |   :x: |  :white_check_mark: | 
 
