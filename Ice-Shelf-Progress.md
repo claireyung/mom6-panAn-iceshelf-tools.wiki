@@ -175,7 +175,7 @@ This time, rather than above where we go straight to 1/12th degree, I regenerate
 | MY  | MY  | O |  saturation vapour pressure table overflow    |
 | MY  | MY  | MY |  saturation vapour pressure table overflow    |
 
-Depending whether I use `debug = True` or not, the FATAL error can be different e.g. `NaN in reproducing EPF overflow` or `saturation vapour pressure table overflow` or error with `d_ea` (regularization of layers?) or `DTBT` error above. There seems to be some sort of NaN somewhere and then it depends where the model first notices as to what error gets presented.
+Depending whether I use `debug = True` or not, the FATAL error can be different e.g. `NaN in reproducing EPF overflow` or `saturation vapour pressure table overflow` or error with `d_ea` (regularization of layers[?](https://github.com/NOAA-GFDL/MOM6/blob/c478543ebb78b2451b7370db05c49cf695acb843/src/parameterizations/vertical/MOM_regularize_layers.F90#L568)) or `DTBT` error above. There seems to be some sort of NaN somewhere and then it depends where the model first notices as to what error gets presented.
 
 I feel like I've tried every perturbation of the files, plus different NaNs or zeros or Nan fill values (e.g. Olga's topo files have zeros, the ones I used for the no ice shelf panan do have NaNs, doesn't make a difference). Olga's Nan fill values are NaNf.... I've checked that in my files the sea ice and ice sheet don't overlap. Also tried to used both ice sheet elevation and ice sheet thickness to define the sea ice mask, they are slightly different but same result. Also when I make a sea ice file using Olga's ice file and topo file the resultant file works so my pipeline seems fine.... the difference between the sea ice files is the topography differences plus also a few places where coastlines change. I've tried topo files with no grounding line, with my 10pt expansion and with no edits.
 
@@ -206,7 +206,9 @@ I am slightly (very) stuck but here are some options:
 
 
 ### No sea ice
-If I turn sea ice off (do ice false in input.nml and comment out the namelist stuff in input.nml) then it runs for 5 days with my files (and GL) in the 1/4 degree config in layer mode. For the 1/12th degree (with 50m GL, haven't tried other options) it ran for 1 day 6 hours before crashing and also required dt/dt_therm = 150, 300 did not work. I ran the 1/4 degree one for a day with sigma_shelf_zstar on and it was fine, but the 1/12th one crashed in 6 hours. Haven't extensively tested parameters e.g. mixing params.
+If I turn sea ice off (do ice false in input.nml and comment out the namelist stuff in input.nml) then it runs for 5 days with my files (and GL) in the 1/4 degree config in layer mode. For the 1/12th degree (with 50m GL, haven't tried other options) it ran for 1 day 6 hours before crashing and also required dt/dt_therm = 150, 300 did not work. 
+
+I ran the 1/4 degree one for a day with sigma_shelf_zstar on and it was fine, but the 1/12th one crashed in 6 hours. Haven't extensively tested parameters e.g. mixing params. (Note actually the sigma_shelf_zstar 1/4 degree runs WITH sea ice too if I use olga's sea ice topo and ice area, and my topo, IC and ice draft for 5m GL)
 
 some options
 - [ ] regenerate 1/12th degree files again, possibly there is inconsistency in ice sheet and ocean topo that's causing crashses
