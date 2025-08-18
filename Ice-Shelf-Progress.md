@@ -214,14 +214,60 @@ some options
 - [ ] regenerate 1/12th degree files again, possibly there is inconsistency in ice sheet and ocean topo that's causing crashses
 - [ ] likewise, use more ALE-friendly params in 12th degree and hope it runs longer than 6 hours in ocean only mode.
 
+### Mask
+I realised I have been silly and forgot to change the mosaic files (coupler files) for the new run. It's a bit hidden because the file names are not mentioned in any of the namelists...
+
+I followed Angus' instructions [here](https://github.com/COSIMA/mom6-panan/wiki/Preparing-inputs-for-a-new-configuration). I had already done this previously for the 12th degree but I had set the mask to be based on the open cavity topography which is incorrect (confirmed with Olga). 
+
+Instructions: [(FRE-NCtools)](https://github.com/NOAA-GFDL/FRE-NCtools/tree/main)
+```
+git clone git@github.com:NOAA-GFDL/FRE-NCtools.git 
+module load intel-compiler
+module load openmpi
+module load netcdf
+module load nco
+
+autoreconf -i
+./configure
+make
+make install
+
+### (Didn’t finish running, but made the stuff in src so maybe ok)
+
+cd src
+
+cp /g/data/x77/cy8964/mom6/input/input-Olga-grid/topog_Charrassin_sea_ice_from_iceelev_no_edits.nc .
+## (need to add dim “tile”)
+ncap2 -s 'defdim("ntiles",1)' -A topog_Charrassin_sea_ice_from_iceelev_no_edits.nc topog_Charrassin_sea_ice_from_iceelev_no_edits.nc 
+cp /g/data/x77/cy8964/mom6/input/input-Olga-grid/ocean_hgrid.nc .
+
+./make_solo_mosaic --num_tiles 1 --dir . --mosaic_name ocean_mosaic  --tile_file ocean_hgrid.nc --periodx 360
+
+./make_quick_mosaic --input_mosaic ocean_mosaic.nc --mosaic_name grid_spec  --ocean_topog topog_Charrassin_sea_ice_from_iceelev_no_edits.nc 
+```
+
+I made the new file consistent with my sea ice mask and this did two things
+1. Now with Olga's sea ice and ice area it crashes, which makes sense because now the mask is inconsistent with her files
+2. With my files (covereage all consistent) it still crashes
+ ^^ Interestingly, they crashed at the same timestep which I didn't expect.
+
+I also checked that I could regenerate Olga's mosaic files by using the SIS2 topog (note I think she generated her files from a topo-edited version of this file...). **I could not, Olga's config with my mask files generated from her sea ice file now crash at the same timestep again!!**
+
+Possibly topo edits need to be applied before the sea ice mask, but by comparing the mosaic mask and the sea_ice_geometry mask it didn't look like that applying the min/max depth changed coverage, just depths.
+
+Things to check:
+- [ ] exact versions used? Have things changed?
+- [ ] doing topo edits first? Removing isolated ocean points?
+- [ ] compare files
+- [ ] do it for 1/12th with the closed cavity topo
 
 
-## Table
+## Summary Table
 This table might be helpful for seeing where we're at in the development.
 
 | coord | panan 1/4 | my panan | idealised |
 | -- | -- | -- | -- |
 |  z* (ALE) |  :x: | :x: | :x: (-> [really cold temps](https://github.com/claireyung/mom6-panAn-iceshelf-tools/issues/5))| 
-|$\sigma$ z* (ALE, no incrop in ice shelf) | :grey_question: seems ok if no grounding line but Olga's sea ice/ice area |  :x:  not stable | :white_check_mark: (even with grounding line) | 
+|$\sigma$ z* (ALE, no incrop in ice shelf) | :white_check_mark: seems ok if no grounding line but Olga's sea ice/ice area |  :x:  not stable | :white_check_mark: (even with grounding line) | 
 | layer | :white_check_mark: |   :x: |  :white_check_mark: | 
 
