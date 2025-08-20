@@ -251,28 +251,31 @@ I made the new file consistent with my sea ice mask and this did two things
 2. With my files (covereage all consistent) it still crashes
  ^^ Interestingly, they crashed at the same timestep which I didn't expect.
 
-I also checked that I could regenerate Olga's mosaic files by using the SIS2 topog (note I think she generated her files from a topo-edited version of this file...). **I could not, Olga's config with my mask files generated from her sea ice file now crash at the same timestep again!!**
+^^ Above problem with Olga's files fixed in layer mode if `DEBUG = False`. Might possibly be fine with `DEBUG = True` in ALE mode with no GL.
 
-Possibly topo edits need to be applied before the sea ice mask, but by comparing the mosaic mask and the sea_ice_geometry mask it didn't look like that applying the min/max depth changed coverage, just depths.
+**3. Now they both work!!! With `DEBUG = False.`**
+
+I also checked that I could regenerate Olga's mosaic files by using the SIS2 topog (note I think she generated her files from a topo-edited version of this file...). I could regenerate them, the masks were the same, and the model ran.
+
+Probably topo edits need to be applied before the mosaic mask is made, but by comparing the mosaic mask and the sea_ice_geometry mask it didn't look like that applying the min/max depth changed coverage, just depths.
 
 Things to check:
+- [x] repeat with `DEBUG = False` for all my new files -> works now!!
 - [ ] exact versions used? Have things changed?
-- [ ] doing topo edits first? Removing isolated ocean points?
-- [ ] compare files
-- [x] do it for 1/12th with the closed cavity topo
+- [x] doing topo edits first? Removing isolated ocean points?
+- [x] compare files
+- [x] do it for 1/12th with the closed cavity topo -> crashed after 6 hours with timestep 150 and ALE mode 50m no GL, and again with timestep 60 (`Ocean velocity has been truncated too many times.`) -> check masks/IS mask coverage....
 
-For 1/12th degree model, after 1 day (when first diagnostics are saved) got the error
+For 1/12th degree model I got the error
 ```
 FATAL from PE     0: NetCDF: One or more variable sizes violate format constraints: set_netcdf_mode
 ```
-Angus suggested to add
+Angus resolved this by adding the following to `input.nml`:
 ```
 &fms2_io_nml
     netcdf_default_format = "netcdf4"
 /
 ```
-to `input.nml` and that seems to have fixed it
-
 
 ## Summary Table
 This table might be helpful for seeing where we're at in the development.
@@ -280,6 +283,6 @@ This table might be helpful for seeing where we're at in the development.
 | coord | panan 1/4 | my panan | idealised |
 | -- | -- | -- | -- |
 |  z* (ALE) |  :x: | :x: | :x: (-> [really cold temps](https://github.com/claireyung/mom6-panAn-iceshelf-tools/issues/5))| 
-|$\sigma$ z* (ALE, no incrop in ice shelf) | :white_check_mark: seems ok if no grounding line but Olga's sea ice/ice area |  :white_check_mark: (O's params), yet to check my params and move to nuopc | :white_check_mark: (even with grounding line) | 
-| layer | :white_check_mark: |   :x: |  :white_check_mark: | 
+|$\sigma$ z* (ALE, no incrop in ice shelf) | :white_check_mark: seems ok if no grounding line but Olga's sea ice/ice area |  :white_check_mark:(1/4)/:white_check_mark:(1/12th, Olga params)/ :x: (1/12th) | :white_check_mark: (even with grounding line) | 
+| layer | :white_check_mark: |  ?? unknown, haven't tested since mosaic mask fix |  :white_check_mark: | 
 
