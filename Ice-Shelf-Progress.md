@@ -259,7 +259,19 @@ Things to check:
 - [ ] exact versions used? Have things changed?
 - [ ] doing topo edits first? Removing isolated ocean points?
 - [ ] compare files
-- [ ] do it for 1/12th with the closed cavity topo
+- [x] do it for 1/12th with the closed cavity topo
+
+For 1/12th degree model, after 1 day (when first diagnostics are saved) got the error
+```
+FATAL from PE     0: NetCDF: One or more variable sizes violate format constraints: set_netcdf_mode
+```
+Angus suggested to add
+```
+&fms2_io_nml
+    netcdf_default_format = "netcdf4"
+/
+```
+to `input.nml` and that seems to have fixed it
 
 
 ## Summary Table
@@ -268,6 +280,6 @@ This table might be helpful for seeing where we're at in the development.
 | coord | panan 1/4 | my panan | idealised |
 | -- | -- | -- | -- |
 |  z* (ALE) |  :x: | :x: | :x: (-> [really cold temps](https://github.com/claireyung/mom6-panAn-iceshelf-tools/issues/5))| 
-|$\sigma$ z* (ALE, no incrop in ice shelf) | :white_check_mark: seems ok if no grounding line but Olga's sea ice/ice area |  :x:  not stable | :white_check_mark: (even with grounding line) | 
+|$\sigma$ z* (ALE, no incrop in ice shelf) | :white_check_mark: seems ok if no grounding line but Olga's sea ice/ice area |  :white_check_mark: (O's params), yet to check my params and move to nuopc | :white_check_mark: (even with grounding line) | 
 | layer | :white_check_mark: |   :x: |  :white_check_mark: | 
 
