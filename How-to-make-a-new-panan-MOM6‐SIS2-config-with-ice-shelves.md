@@ -136,20 +136,97 @@ Then `cd` into `panan-01`, which should have all the config files. We need to ma
 ```
 - `MOM_input`: Remove `mask_table..X..` if not using it, might need to comment out (`!`) `LAYOUT` and `IO_LAYOUT` too. Change number of points
 ```
-Add the following; we are just going to run with ocean everywhere to generate an area file.
+NIGLOBAL = 4320
+NJGLOBAL = 1442
 ```
-WRITE_GEOM = 1
-
-
+You may also need to change `OBC_SEGMENT_001_DATA` filenames, `TEMP_SALT_Z_INIT_FILE` filename, `GRID_FILE` and `TOPO_FILE` filename.
+Add the following; we are just going to run with deep ocean everywhere to generate an area file.
+```
+#override WRITE_GEOM = 1
+#override TOPO_CONFIG = "flat"
+#override MAX_DEPTH = 6000
+```
+- `SIS_input`: repeat the `NI/JGLOBAL` and `TOPO_CONFIG` edits to this file; `GRID_FILE` may also need editing. Also add
+```
+#override WRITE_GEOM = 1
 ```
 
 ## 7. Quick run to get area
 
+We are going to quickly run the model. 
+```
+payu setup
+```
+Check the files are in `work/INPUT`
+```
+payu sweep
+payu run
+```
+The model will probably crash, but it should generate the file `work/ocean_geometry.nc`. If it doesn't crash, you can `qdel` the job.
+
+Save this file! It should have area of tracer cells everwhere in the variable `Ah`. You can just save one variable.
+```
+ncks -v Ah work/ocean_geometry.nc /g/data/x77/cy8964/mom6/input/input-8km-SIS2/area_everywhere.nc
+```
 ## 8. Make ice draft
+Now that we have ice area, we can make an ice shelf input file, which requires ice thickness (!! not draft, thickness!!) and area of the cell.
+
+Following **this notebook**, we make an ice thickness file, setting it to be area where there is nonzero elevation in the `ICE_SURFACE` file we regridded earlier (if you use just thickness there might be some holes in it). We also create a sea ice topography file based on where the ice surface is zero. This means that the ice sheet and sea ice will NOT overlap. 
+
+I am not totally sure if this is essential, but I also make a `h_shelf` variable in the ice file and change thicknesses that are zero where the elevation is nonzero (probably nunataks or non-ice covered rock above ground in Antarctica) to a very small amount. Otherwise, MOM makes an ice mask based on the value of the thickness, which might mean the ice coverage + sea ice coverage is not quite equal to ocean coverage.
 
 ## 9. Ice shelf config
 - `input.nml`: Ensure that in `&MOM_input_nml` there is a line `input_filename = 'n'`. Also add the name of your `MOM_override_IS` as another parameter filename.
-- `MOM_override_IS`
+- [`MOM_override_IS`](https://github.com/claireyung/mom6-panan/blob/1_12_IS_ALE_working_faster/MOM_override_IS): Make this new file where we add ice shelf info
+```
+ICE_SHELF = True
+SHELF_INSULATOR = False
+SHELF_THERMO = True
+ICE_SHELF_TEMPERATURE = -20.0
+DENSITY_ICE = 917.
+USTAR_SHELF_BG = 0.001
+ICE_PROFILE_CONFIG = "FILE"
+ICE_THICKNESS_FILE ="ice_thickness_Charrassin_regridded_cropped_add_area_where_iceelev_noGL5m_ADDHMASKFILLTHICK_190825.nc"
+ICE_THICKNESS_VARNAME = "thick"
+ICE_AREA_VARNAME = "area"
+#override TRIM_IC_FOR_P_SURF = True
+#override COL_THICK_MELT_THRESHOLD = 1e-3
+#override MIN_THICKNESS = 1.e-12
+#override ANGSTROM = 1.e-15
+SURFACE_PRESSURE_FILE ="ice_thickness_Charrassin_regridded_cropped_add_area_where_iceelev_noGL5m_ADDHMASKFILLTHICK_190825.nc"
+SURFACE_PRESSURE_VAR = "thick"
+SURFACE_PRESSURE_SCALE = 8986.6 !! Ensure this is DENSITY_ICE X G_EARTH
+#override REGRIDDING_COORDINATE_MODE = "SIGMA_SHELF_ZSTAR"
+
+! Recommended pressure gradient ice shelf fixes
+#override MASS_WEIGHT_IN_PRESSURE_GRADIENT_TOP = True
+#override RESET_INTXPA_INTEGRAL = True
+#override RESET_INTXPA_INTEGRAL_FLATTEST = True
+#override MASS_WEIGHT_IN_PGF_VANISHED_ONLY = True
+#override HARMONIC_BL_SCALE = 1
+
+! Recommended to fix remapping and initialisation
+!#override INIT_BOUNDARY_EXTRAP = True
+#override TRIMMING_USES_REMAPPING = True
+!#override TRIM_IC_Z_TOLERANCE = 1.0E-10
+!#override REMAPPING_USE_OM4_SUBCELLS = False 
+! init ice shelf bugfix nonlineos
+#override FRAC_DP_AT_POS_NEGATIVE_P_BUGFIX = True
+
+! Add drag (can increases time before crashing but not always, depending on other parameters)
+#override LINEAR_DRAG = True
+
+#override DRAG_BG_VEL = 0.05
+#override DTBT_RESET_PERIOD = 0
+#override DTFREEZE_DP = -7.75E-08  
+#override WRITE_GEOM = 1
+#override Z_INIT_REMAP_GENERAL = True
+!!! #override PRESSURE_RECONSTRUCTION_SCHEME = 2
+
+#override HARMONIC_VISC = True
+
+```
+In the above files, make sure to edit `ICE_THICKNESS_FILE` and `SURFACE_PRESSURE_FILE` to be your new ice file. The above is for `SIGMA_SHELF_ZSTAR` coordinates (ice draft following but can incrop at the bottom, and is zstar in open ocean), `SIGMA` (terrain-following) probably also works but `ZSTAR` has [known problems](https://github.com/claireyung/mom6-panAn-iceshelf-tools/issues/5) beneath thermodynamically active ice shelves due to having vanished layers at the ice interface.
 
 ## 10. Layer run to get grounding line
 
@@ -164,10 +241,37 @@ We add the following to `MOM_override_IS`, which we will remove later
 #override HMIX_MIN = 10.0
 #override SAVE_INITIAL_CONDS = True
 ```
+Also replace the `TOPO_CONFIG` that we changed earlier back to `TOPO_CONFIG = "file"` and make sure the `TOPO_FILE` is for the whole continent.
 
+Run the model again with these parameters (`payu sweep` first). This should create a file `MOM_IC.nc` or several of them if the model is big. The model might run in layer mode but it also might crash. 
 
 ## 11. File making, again
 
-## 12. Run for real!
+Using the initialised model, we can now make topography files, ice files and FMS files without a grounding line, as done in this notebook. I haven't tested the sensitivity of parameters, but masking `MOM_IC.h.sum('Layer')>5` gives only floating ocean. Save these new files, and then regenerate the FMS input using step 5 
+> [!IMPORTANT]
+> Use the sea ice topography when generating the FMS input!
+> If you have a nonzero masking depth in `MOM_input` or `SIS_input` it might affect the mask, make sure the masks are all consistent. Sea ice mask should equal `ocean_mask` out of the FMS grid maker, and sea ice coverage plus ice sheet coverage should exactly equal ocean coverage.
+
+## 12. Run for real in ALE mode!
+Update the file paths in your `MOM_input` to use these files with no grounding line, and remove the lines that say to use `layer` mode that we added in step 10. Remove the !! before the pressure reconstruction scheme line. Might need to update the `config.yaml` to point to the files.
+
+Think carefully about the timestep, make sure `DT_BT_RESET_PERIOD` isn't hardcoded to be something large. It's quite an unstable model at the start. Don't forget about the sea ice timestep `DT_ICE_DYNAMICS`.
+
+While it is running, you can track the progress with 
+```
+tail -f mom6.out
+```
+And if it crashes `mom6.err` will give the error message. 
 
 ## 13. Debugging
+
+Common issues that get disguised by unhelpful MOM error messages like "saturation vapour pressure overflow" or "SSH beneath bathymetry" or "NaN in reproducing EPF overflow"
+- NaNs in input files
+- instabilities after intialisation - drop the timestep and try `HARMONIC_VISC = True` which should arrest flows into vanished layers
+- have a look at the `ocean_geometry` file and `MOM_IC` files to check things are what you expected. Check the `work/INPUT` that the paths to the files is correct.
+- check the masking coverage of ice/sea ice/ocean
+- sometimes it doesn't work if `DEBUG = True`. Might indicate some weirdness e.g. unphysical temperatures beneath grounded ice. Alternatively, the message might be slightly more helpful if DEBUG is true. There is also `DEBUG_IS` and the option for `DEBUG` in SIS_input.
+- could also try turning sea ice off in the `input.nml` with `do_ice = .false.` to check it's just an ocean problem.
+
+<img width="474" height="360" alt="image" src="https://github.com/user-attachments/assets/2183b695-231b-4d9b-a0f3-6b22501a67ae" />
+
