@@ -276,6 +276,36 @@ Angus resolved this by adding the following to `input.nml`:
     netcdf_default_format = "netcdf4"
 /
 ```
+And then it ran for 2 months. Then I realised it had sea ice still turned off in the `input.nml`, but when I turned it back on all I had to do was drop the DT_ICE_DYNAMICS timestep and then it also ran fine for a month.
+
+### Going back to the config version derived from COSIMA mom6-panan.
+
+I managed to make it work with this version (https://github.com/claireyung/mom6-panan/tree/1_12_IS_ALE_working_faster), which is the 1/10th panan plus the MOM_overrides from the ACCESS-rOM3 config without ice shelves that I'd been using. So, parameters are a bit different. In order for it to work (and also for correctness), there were a few key parameters in `MOM_override_IS` that I added (other than what I knew was important for correct PG and ice shelf initialisation)
+```
+#override DTFREEZE_DP = -7.75E-08 ! previously had been 0 for linear EOS
+#override WRITE_GEOM = 1 !useful for seeing `ocean_geometry` file. 
+#override Z_INIT_REMAP_GENERAL = True !otherwise just remaps to zstar coords? But we have sigma shelf zstar
+#override PRESSURE_RECONSTRUCTION_SCHEME = 2 ! higher order pressure scheme, possibly not necessary
+#override HARMONIC_VISC = True ! calcualtes viscosity based on u thickness calculated with harmonic mean of tracer thicknesses (rather than arithmetic). Helpful for arresting flows out of vanished layers.
+#override DTBT_RESET_PERIOD = 0 ! in case it is hardcoded to be longer. Might not be needed after being spun up for a while.
+
+! I needed a seriously short timestep for it to start, after 10 days it was happy with DT=300
+#override DT = 180 ! can bump up to 300 after a few days
+#override DT_THERM = 180 ! can bump up to 300 after a few days
+```
+and likewise for `SIS_input`:
+```
+#override WRITE_GEOM = 1
+DT_ICE_DYNAMICS = 180 ! can bump up to 300 after a few days
+```
+
+Ideally, your minimum and maximum depths should agree between MOM6 and SIS2:
+```
+#override MASKING_DEPTH = 0
+#override MAXIMUM_DEPTH = 6500
+#override MINIMUM_DEPTH = 9.9
+```
+It is rather slow and expensive, but my MOM6-SIS2 layout is probably not well optimised.
 
 ## Summary Table
 This table might be helpful for seeing where we're at in the development.
@@ -283,6 +313,6 @@ This table might be helpful for seeing where we're at in the development.
 | coord | panan 1/4 | my panan | idealised |
 | -- | -- | -- | -- |
 |  z* (ALE) |  :x: | :x: | :x: (-> [really cold temps](https://github.com/claireyung/mom6-panAn-iceshelf-tools/issues/5))| 
-|$\sigma$ z* (ALE, no incrop in ice shelf) | :white_check_mark: seems ok if no grounding line but Olga's sea ice/ice area |  :white_check_mark:(1/4)/:white_check_mark:(1/12th, Olga params)/ :x: (1/12th) | :white_check_mark: (even with grounding line) | 
+|$\sigma$ z* (ALE, no incrop in ice shelf) | :white_check_mark: seems ok if no grounding line but Olga's sea ice/ice area |  :white_check_mark:(1/4)/:white_check_mark:(1/12th, Olga params)/ ✅ : (1/12th) | :white_check_mark: (even with grounding line) | 
 | layer | :white_check_mark: |  ?? unknown, haven't tested since mosaic mask fix |  :white_check_mark: | 
 
