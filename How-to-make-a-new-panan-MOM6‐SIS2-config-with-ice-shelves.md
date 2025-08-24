@@ -1,11 +1,11 @@
 _Steps used to make a MOM6-SIS2 1/12th degree ice shelf panan._
 
 Some notes at the outset:
-- It is helpful to save all your input files for a config in one folder, especially because some of the have fixed names that you wouldn't want to get confused with other configs.
-- Generally we've tried to add metadata to netcdf files that explain the commands used to make them, often this is automatic e.g. for nco tools
+- It is helpful to save all your input files for a config in one folder, especially because some of them have fixed names that you wouldn't want to get confused with other configs.
+- Generally, we've tried to add metadata to netcdf files that explain the commands used to make them, often this is automatic e.g. for nco tools
 
 ## 1. Grid
-The first step is to generate a supergrid. We used the [ocean_model_grid_generator](https://github.com/ACCESS-NRI/ocean_model_grid_generator). Something like the following would generate a global grid at 1/12th resolution with a transition from Mercator to fixed latitude at 75S and no shifted South Pole. These can require a lot of memory so a PBS or interative PBS job is a good idea:
+The first step is to generate a supergrid. We used the [ocean_model_grid_generator](https://github.com/ACCESS-NRI/ocean_model_grid_generator). Something like the following would generate a global grid at 1/12th resolution with a transition from Mercator to fixed latitude at 75S and no shifted South Pole. These can require a lot of memory, so a PBS or interactive PBS job is a good idea:
 
 ```
 python ocean_grid_generator.py -r 12 --no_south_cap --ensure_nj_even --bipolar_lower_lat 65 --mercator_lower_lat -75 --mercator_upper_lat 65 --match_dy so --shift_equator_to_u_point --south_ocean_lower_lat -86.5 --lower-lon -280.0 -f /scratch/x77/cy8964/grids/ocean_hgrid_025_ext.nc
@@ -33,11 +33,11 @@ mpirun -np 192 ESMF_RegridWeightGen -p none -i --ignore_degenerate -s /g/data/x7
 
 6. Where data is not available in this regridded polar grid, fill with GEBCO topography we already generated
 7. Save file and add metadata, maybe check if there is a discontinuity at the join.
-8. Repeat for the variables `ICE_THICKNESS` and `SURFACE` (and maybe `WATER_HEIGHT`); skip the step with joining to existing topography because that doesn't exist.
-This will leave you with topography files on the new grid including in ice shelf cavities. It also has it for all of Antarctica, not just the ocean bits; this allows you to run the model with a vanished ocean and dynamic ice sheet if you so desire.
+8. Repeat for the variables `ICE_THICKNESS` and `SURFACE` (and maybe `WATER_HEIGHT`); skip the step of joining to existing topography because that doesn't exist.
+This will leave you with topography files on the new grid, including in ice shelf cavities. It also has it for all of Antarctica, not just the ocean bits; this allows you to run the model with a vanished ocean and dynamic ice sheet if you so desire.
 
 ## 3. Initial Conditions and Salt Restoring
-We generate initial conditions by regridding ACCESS-OM2-01 data from January of the second year of output after being spun up from WOA13, see [this notebook](https://github.com/claireyung/mom6-panAn-iceshelf-tools/blob/main/initial-conditions/ACCESSOM2_IC_into_8km_grid.ipynb). Alternatives could be WOA data, but one must be careful about which temperature/salinity variable you use. We also apply some weighting to avoid leakage of warm water into the Weddell Sea, since we are extrapolating values into the cavities so simply extrapolating south is not good.
+We generate initial conditions by regridding ACCESS-OM2-01 data from January of the second year of output after being spun up from WOA13, see [this notebook](https://github.com/claireyung/mom6-panAn-iceshelf-tools/blob/main/initial-conditions/ACCESSOM2_IC_into_8km_grid.ipynb). Alternatives could be WOA data, but one must be careful about which temperature/salinity variable you use. We also apply some weighting to avoid leakage of warm water into the Weddell Sea, since we are extrapolating values into the cavities, so simply extrapolating south is not good.
 
 <img width="408" height="333" alt="Screenshot 2025-08-23 at 1 07 13 pm" src="https://github.com/user-attachments/assets/06dac288-4d37-4ba6-8530-f0f20b208ae2" />
 
@@ -52,22 +52,22 @@ Discussion: https://github.com/claireyung/mom6-panAn-iceshelf-tools/issues/3 and
 We generated boundary conditions at our chosen boundary latitude using the same method as the COSIMA panan using [this script](https://github.com/claireyung/mom6-panAn-iceshelf-tools/blob/main/generate-obcs/ACCESS-OM2_panan_boundary_forcing_8km.ipynb). This script uses daily output from the second year of ACCESS-OM2-01 output, potential temperature and practical salinity, to be consistent with the initial conditions. **Didn't work with recent conda environments, so may need a code update**
 
 ## 5. Truncating files
-If our files were on a global grid, then we need to truncate them to the pan-Antarctic domain. We need to ensure this is consisent with all the files. We can use `nco` as an efficient `netcdf` chopper.
+If our files are on a global grid, then we need to truncate them to the pan-Antarctic domain. We need to ensure this is consistent with all the files. We can use `nco` as an efficient `netcdf` chopper.
 ```
 module load nco/5.0.5
 module load netcdf
 ```
-You can use `ncdump -h XX.nc` to check what the y coordinate name and size are. To crop the domain to approximately 37.5 degrees S, we did trial and error to get the right index. For `ocean_hgrid.nc` it is on a supergrid so has twice the number of points (ish) as the other variables.
+You can use `ncdump -h XX.nc` to check what the y coordinate name and size are. To crop the domain to approximately 37.5 degrees S, we did trial and error to get the right index. For `ocean_hgrid.nc`, it is on a supergrid so has twice the number of points (ish) as the other variables.
 
 ```
 ncks -d nyp,0,2884 -d ny,0,2883 ocean_hgrid.nc ocean_hgrid_cropped.nc
 ncdump -v "y" ocean_hgrid_cropped.nc | tail -5
 ```
 
-Note `nyp` number is one larger than `ny` number. The output of the second command will tell you the latitude it finishes at, adjust the nyp and ny numbers until satisfied.
+Note `nyp` number is one larger than `ny` number. The output of the second command will tell you the latitude it finishes at. Adjust the nyp and ny numbers until satisfied.
 
 Now we do the same for the smaller netcdf files, noting ny in `ocean_hgrid`=2 times ny in other files. These numbers do need to work out!
-As before, this is a global grid so we truncate to get the desired grid size. I chose the top boundary to be so the top `nyp` `y` value is -37.4627.
+As before, this is a global grid, so we truncate to get the desired grid size. I chose the top boundary to be so that the top `nyp` `y` value is -37.4627.
 
 We do the same for `topog` with the different smaller numbers since it's not on the supergrid (and same for other files as necessary)
 ```
@@ -90,7 +90,7 @@ module load nco
 autoreconf -i ./configure make make install
 ```
 
-I got an error but it made executables for the files in `src` which is all I needed. I did `cd src` and copied the files I needed, which are `ocean_hgrid.nc` and `topog.nc` on the desired pan-Antarctic grid. Firstly I needed to add a variable to the topo file:
+I got an error, but it made executables for the files in `src`, which is all I needed. I did `cd src` and copied the files I needed, which are `ocean_hgrid.nc` and `topog.nc` on the desired pan-Antarctic grid. Firstly, I needed to add a variable to the topo file:
 
 ```
 ncap2 -s 'defdim("ntiles",1)' -A topog.nc topog.nc
@@ -105,7 +105,7 @@ Then I made the mosaics
 
 which generated `ocean_mask.nc`, `land_mask.nc`, exchange files `atmosX...` and `landX...` and `gridspec.nc`
 
-I skipped the `check_mask` step which makes a layout file/computational mask, see [here](https://github.com/COSIMA/mom6-panan/wiki/Preparing-inputs-for-a-new-configuration).
+I skipped the `check_mask` step, which makes a layout file/computational mask, see [here](https://github.com/COSIMA/mom6-panan/wiki/Preparing-inputs-for-a-new-configuration).
 
 > [!IMPORTANT]
 > When we run the model for real, we need to make sure the **sea ice** topography is used for making the exchange grid (i.e. the topography file but with 0s or NaNs in the ice shelf cavities, since we don't want sea ice or atmospheric fluxes in there). For now it doesn't really matter, since we will regenerate the file later.
@@ -134,6 +134,12 @@ Then `cd` into `panan-01`, which should have all the config files. We need to ma
 "ice_shelf_model","tfreeze","tfreeze","ice","all",.false.,"none",2
 "ice_shelf_model","ustar_shelf","ustar_shelf","ice","all",.false.,"none",2
 ```
+Also need to add e/interface diagnostics for plotting. Either do this on native grid (`"ocean_model"`) or on z coord ouput (`"ocean_model_z"`) or both. But make sure you have it on the same file as temp/salt/u/v if you want to plot transects with cavities.
+```
+ # Eta
+"ocean_model",   "e",        "e",            "ocean_daily_z%4yr_%3dy",         "all", "mean", "none",2
+"ocean_model",   "e",        "e",            "ocean_month_z",         "all", "mean", "none",2
+```
 - `MOM_input`: Remove `mask_table..X..` if not using it, might need to comment out (`!`) `LAYOUT` and `IO_LAYOUT` too. Change number of points
 ```
 NIGLOBAL = 4320
@@ -146,7 +152,7 @@ Add the following; we are just going to run with deep ocean everywhere to genera
 #override TOPO_CONFIG = "flat"
 #override MAX_DEPTH = 6000
 ```
-- `SIS_input`: repeat the `NI/JGLOBAL` and `TOPO_CONFIG` edits to this file; `GRID_FILE` may also need editing. Also add
+- `SIS_input`: repeat the `NI/JGLOBAL` and `TOPO_CONFIG` edits to this file; `GRID_FILE` may also need editing, and mask table choices. Also add
 ```
 #override WRITE_GEOM = 1
 ```
@@ -171,9 +177,9 @@ ncks -v Ah work/ocean_geometry.nc /g/data/x77/cy8964/mom6/input/input-8km-SIS2/a
 ## 8. Make ice draft
 Now that we have ice area, we can make an ice shelf input file, which requires ice thickness (!! not draft, thickness!!) and area of the cell.
 
-Following **this notebook**, we make an ice thickness file, setting it to be area where there is nonzero elevation in the `ICE_SURFACE` file we regridded earlier (if you use just thickness there might be some holes in it). We also create a sea ice topography file based on where the ice surface is zero. This means that the ice sheet and sea ice will NOT overlap. 
+Following [this notebook](https://github.com/claireyung/mom6-panAn-iceshelf-tools/blob/main/generate-draft/process-topo-8k-minimal.ipynb), we make an ice thickness file, setting it to be area where there is nonzero elevation in the `ICE_SURFACE` file we regridded earlier (if you use just thickness there might be some holes in it). We also create a sea ice topography file based on where the ice surface is zero. This means that the ice sheet and sea ice will NOT overlap. 
 
-I am not totally sure if this is essential, but I also make a `h_shelf` variable in the ice file and change thicknesses that are zero where the elevation is nonzero (probably nunataks or non-ice covered rock above ground in Antarctica) to a very small amount. Otherwise, MOM makes an ice mask based on the value of the thickness, which might mean the ice coverage + sea ice coverage is not quite equal to ocean coverage.
+I am not totally sure if this is essential, but I also make a `h_mask` variable in the ice file and change thicknesses that are zero where the elevation is nonzero (probably nunataks or non-ice covered rock above ground in Antarctica) to a very small amount. Otherwise, MOM makes an ice mask based on the value of the thickness, which might mean the ice coverage + sea ice coverage is not quite equal to ocean coverage.
 
 ## 9. Ice shelf config
 - `input.nml`: Ensure that in `&MOM_input_nml` there is a line `input_filename = 'n'`. Also add the name of your `MOM_override_IS` as another parameter filename.
@@ -247,7 +253,7 @@ Run the model again with these parameters (`payu sweep` first). This should crea
 
 ## 11. File making, again
 
-Using the initialised model, we can now make topography files, ice files and FMS files without a grounding line, as done in this notebook. I haven't tested the sensitivity of parameters, but masking `MOM_IC.h.sum('Layer')>5` gives only floating ocean. Save these new files, and then regenerate the FMS input using step 5 
+Using the initialised model, we can now make topography files, ice files and FMS files without a grounding line, as done in [this notebook](https://github.com/claireyung/mom6-panAn-iceshelf-tools/blob/main/generate-draft/process-topo-8k-minimal.ipynb). I haven't tested the sensitivity of parameters, but masking `MOM_IC.h.sum('Layer')>5` gives only floating ocean. Save these new files, and then regenerate the FMS input using step 5 
 > [!IMPORTANT]
 > Use the sea ice topography when generating the FMS input!
 > If you have a nonzero masking depth in `MOM_input` or `SIS_input` it might affect the mask, make sure the masks are all consistent. Sea ice mask should equal `ocean_mask` out of the FMS grid maker, and sea ice coverage plus ice sheet coverage should exactly equal ocean coverage.
@@ -272,6 +278,7 @@ Common issues that get disguised by unhelpful MOM error messages like "saturatio
 - check the masking coverage of ice/sea ice/ocean
 - sometimes it doesn't work if `DEBUG = True`. Might indicate some weirdness e.g. unphysical temperatures beneath grounded ice. Alternatively, the message might be slightly more helpful if DEBUG is true. There is also `DEBUG_IS` and the option for `DEBUG` in SIS_input.
 - could also try turning sea ice off in the `input.nml` with `do_ice = .false.` to check it's just an ocean problem.
+- seems to be a conflict between volcello and some other variables in diags
 
 <img width="474" height="360" alt="image" src="https://github.com/user-attachments/assets/2183b695-231b-4d9b-a0f3-6b22501a67ae" />
 
