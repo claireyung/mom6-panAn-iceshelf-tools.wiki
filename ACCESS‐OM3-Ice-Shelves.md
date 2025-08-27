@@ -99,3 +99,53 @@ maybe relevant:
 Why is it only `Foxx_evap` and `Foxx_sen` that have NaNs? 
 
 Note these [are computed in MED ](https://github.com/ACCESS-NRI/CMEPS/blob/aeb81084f338b06b4b9ad94dbb9ee39208f2d74d/mediator/fd_cesm.yaml#L1007)
+
+Tried to replace mesh_atm with the masked mesh instead of no mask
+-> now it runs again (as it did when mesh_ocn and mesh_mask were open in the cavities)
+but get similar error
+```
+MOM_forcing_type, forcing_SinglePointPrint: Called from applyBoundaryFluxesInOut (grounding)
+MOM_forcing_type, forcing_SinglePointPrint: lon,lat =       6.704E+01     -7.329E+01
+MOM_forcing_type, forcing_SinglePointPrint: ustar =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: tau_mag =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: buoy is not associated.
+MOM_forcing_type, forcing_SinglePointPrint: sw =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: sw_vis_dir =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: sw_vis_dif =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: sw_nir_dir =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: sw_nir_dif =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: lw =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: latent =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: latent_evap_diag =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: latent_fprec_diag =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: latent_frunoff_diag =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: latent_frunoff_glc_diag =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: sens =             NaN
+MOM_forcing_type, forcing_SinglePointPrint: evap =             NaN
+MOM_forcing_type, forcing_SinglePointPrint: lprec =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: fprec =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: vprec =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: seaice_melt =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: seaice_melt_heat =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: p_surf =       1.810E+07
+MOM_forcing_type, forcing_SinglePointPrint: salt_flux =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: BBL_tidal_dis =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: ustar_tidal =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: lrunoff =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: lrunoff_glc =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: frunoff =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: frunoff_glc =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: heat_content_lrunoff =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: heat_content_lrunoff_glc =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: heat_content_frunoff =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: heat_content_frunoff_glc =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: heat_content_lprec =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: heat_content_fprec =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: heat_content_vprec =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: heat_content_cond =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: heat_content_massout =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: heat_content_evap is not associated.
+MOM_forcing_type, forcing_SinglePointPrint: heat_content_massout =             NaN
+MOM_forcing_type, forcing_SinglePointPrint: heat_content_massin =             NaN
+```
+i.e. something wrong with evaporation and sensible flux.
