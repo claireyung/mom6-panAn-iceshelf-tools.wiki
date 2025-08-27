@@ -97,3 +97,5 @@ maybe relevant:
 [`med_phases_prep_ocn_mod`](https://github.com/ACCESS-NRI/CMEPS/blob/aeb81084f338b06b4b9ad94dbb9ee39208f2d74d/mediator/med_phases_prep_ocn_mod.F90): calls [NaN checker](https://github.com/ACCESS-NRI/CMEPS/blob/aeb81084f338b06b4b9ad94dbb9ee39208f2d74d/mediator/med_phases_prep_ocn_mod.F90#L328) in [`med_methods_mod`](https://github.com/ACCESS-NRI/CMEPS/blob/aeb81084f338b06b4b9ad94dbb9ee39208f2d74d/mediator/med_methods_mod.F90#L2606). `med_methods_mod` also has the tools to load the data
 
 Why is it only `Foxx_evap` and `Foxx_sen` that have NaNs? 
+
+Note these [are computed in MED ](https://github.com/ACCESS-NRI/CMEPS/blob/aeb81084f338b06b4b9ad94dbb9ee39208f2d74d/mediator/fd_cesm.yaml#L1007)
