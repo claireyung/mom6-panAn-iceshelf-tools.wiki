@@ -151,3 +151,5 @@ MOM_forcing_type, forcing_SinglePointPrint: heat_content_massin =             Na
 i.e. something wrong with evaporation and sensible flux.
 
 Idea: set to zero from MOM side? But sensible flux under ice shelves is nonzero when it melts. evap should be zero, though.
+
+Is this default value thing relevant? https://github.com/ACCESS-NRI/CMEPS/blob/aeb81084f338b06b4b9ad94dbb9ee39208f2d74d/ufs/ccpp/data/MED_typedefs.F90#L13
