@@ -1,0 +1,99 @@
+Keeping notes of what I try
+<img width="1133" height="624" alt="Screenshot 2025-08-27 at 6 14 16 pm" src="https://github.com/user-attachments/assets/e592aa89-9b87-448c-9ead-c8d287c06869" />
+^^ want NUOPC to just know about sea ice covered ocean. But NUOPC talks directly to MOM6, unlike FMS->SIS2->MOM6.
+
+**OSIT team meeting:** suggest comment out [line](https://github.com/ACCESS-NRI/MOM6/blob/7d90a4b1a574b651da30f23777af2481f4ed8022/config_src/drivers/nuopc_cap/mom_cap.F90#L1337C1-L1338C1)/make a warning to prevent fatal crash `FATAL from PE     0: ERROR: ESMF mesh and MOM6 domain masks are inconsistent! - MOM n, maskMesh(n), mask(n) =     1189         0         1` when `nuopc.runconfig` `mesh_ocn` doesn't like me giving it a masked version of the full ocean.
+
+I made a new executable (https://github.com/ACCESS-NRI/ACCESS-OM3/pull/142) and then ran the model (https://github.com/claireyung/access-om3-configs/tree/ice_shelf_panan or `/home/156/cy8964/mom6-control/access-rom3/ice_shelf_panan`). It now gets past the "mesh file inconsistent with mask file" issue but ends up crashing with some strange error. I am not really sure of the best path forward.
+```
+forrtl: error (78): process killed (SIGTERM)
+Image              PC                Routine            Line        Source             
+libpthread-2.28.s  0000153ADA1D1990  Unknown               Unknown  Unknown
+libpthread-2.28.s  0000153ADA1D1990  Unknown               Unknown  Unknown
+libuct.so.0.0.0    0000153AD6FBA3A1  Unknown               Unknown  Unknown
+libucp.so.0.0.0    0000153AD72253CA  ucp_worker_progre     Unknown  Unknown
+libopen-pal.so.40  0000153AD76AD923  opal_progress         Unknown  Unknown
+libopen-pal.so.40  0000153AD76ADAD5  ompi_sync_wait_mt     Unknown  Unknown
+libmpi.so.40.30.7  0000153ADCCAFC79  ompi_request_defa     Unknown  Unknown
+libmpi.so.40.30.7  0000153ADCC638F2  MPI_Wait              Unknown  Unknown
+libesmf.so         0000153ADDF5815D  _ZN5ESMCI3VMK8com     Unknown  Unknown
+libesmf.so         0000153ADDAC3CC8  _ZN5ESMCI3XXE4exe     Unknown  Unknown
+libesmf.so         0000153ADDAC3422  _ZN5ESMCI3XXE4exe     Unknown  Unknown
+libesmf.so         0000153ADDAC3422  _ZN5ESMCI3XXE4exe     Unknown  Unknown
+libesmf.so         0000153ADDA5E7F2  _ZN5ESMCI11ArrayB     Unknown  Unknown
+libesmf.so         0000153ADDA661FA  c_esmc_arraybundl     Unknown  Unknown
+libesmf.so         0000153ADDFD7D7A  esmf_arraybundlem     Unknown  Unknown
+libesmf.so         0000153ADE1BF2B9  esmf_fieldbundlem     Unknown  Unknown
+libesmf.so         0000153ADE71BC83  nuopc_connector_m     Unknown  Unknown
+libesmf.so         0000153ADDC02798  _ZN5ESMCI6FTable1     Unknown  Unknown
+libesmf.so         0000153ADDC021DC  ESMCI_FTableCallE     Unknown  Unknown
+libesmf.so         0000153ADDF418A4  _ZN5ESMCI2VM5ente     Unknown  Unknown
+libesmf.so         0000153ADDC02E70  c_esmc_ftablecall     Unknown  Unknown
+libesmf.so         0000153ADE141A68  esmf_compmod_mp_e     Unknown  Unknown
+libesmf.so         0000153ADE166E89  esmf_cplcompmod_m     Unknown  Unknown
+libesmf.so         0000153ADE750FAC  nuopc_driver_mp_r     Unknown  Unknown
+libesmf.so         0000153ADE7520CE  nuopc_driver_mp_e     Unknown  Unknown
+libesmf.so         0000153ADDEA7AF7  _ZN5ESMCI11Method     Unknown  Unknown
+libesmf.so         0000153ADDEA7995  c_esmc_methodtabl     Unknown  Unknown
+libesmf.so         0000153ADE038FAB  esmf_attachmethod     Unknown  Unknown
+libesmf.so         0000153ADE74F2BB  nuopc_driver_mp_r     Unknown  Unknown
+libesmf.so         0000153ADDC02798  _ZN5ESMCI6FTable1     Unknown  Unknown
+libesmf.so         0000153ADDC021DC  ESMCI_FTableCallE     Unknown  Unknown
+libesmf.so         0000153ADDF418A4  _ZN5ESMCI2VM5ente     Unknown  Unknown
+libesmf.so         0000153ADDC02E70  c_esmc_ftablecall     Unknown  Unknown
+libesmf.so         0000153ADE141A68  esmf_compmod_mp_e     Unknown  Unknown
+libesmf.so         0000153ADE3BD5F9  esmf_gridcompmod_     Unknown  Unknown
+libesmf.so         0000153ADE750775  nuopc_driver_mp_r     Unknown  Unknown
+libesmf.so         0000153ADE752398  nuopc_driver_mp_e     Unknown  Unknown
+libesmf.so         0000153ADDEA7AF7  _ZN5ESMCI11Method     Unknown  Unknown
+libesmf.so         0000153ADDEA7995  c_esmc_methodtabl     Unknown  Unknown
+libesmf.so         0000153ADE038FAB  esmf_attachmethod     Unknown  Unknown
+libesmf.so         0000153ADE74F2BB  nuopc_driver_mp_r     Unknown  Unknown
+libesmf.so         0000153ADDC02798  _ZN5ESMCI6FTable1     Unknown  Unknown
+libesmf.so         0000153ADDC021DC  ESMCI_FTableCallE     Unknown  Unknown
+libesmf.so         0000153ADDF418A4  _ZN5ESMCI2VM5ente     Unknown  Unknown
+libesmf.so         0000153ADDC02E70  c_esmc_ftablecall     Unknown  Unknown
+libesmf.so         0000153ADE141A68  esmf_compmod_mp_e     Unknown  Unknown
+libesmf.so         0000153ADE3BD5F9  esmf_gridcompmod_     Unknown  Unknown
+access-om3-MOM6-C  000000000066618D  esmapp                    141  esmApp.F90
+access-om3-MOM6-C  0000000000665ACD  Unknown               Unknown  Unknown
+libc-2.28.so       0000153AD9E227E5  __libc_start_main     Unknown  Unknown
+access-om3-MOM6-C  00000000006659EE  Unknown               Unknown  Unknown
+``` 
+
+maybe relevant:
+```
+    
+
+[cy8964@gadi-login-01 ice_shelf_panan]$ cat work/PET0003.ESMF_LogFile 
+
+20250827 174853.623 ERROR            PET0003 med_methods_mod.F90:2629 ERROR: 11120 nans found in Foxx_evap
+
+20250827 174853.625 ERROR            PET0003 med_methods_mod.F90:2629 ERROR: 11120 nans found in Foxx_sen
+
+20250827 174853.625 ERROR            PET0003 med_methods_mod.F90:2634 ABORTING JOB
+
+20250827 174853.625 ERROR            PET0003 med_phases_prep_ocn_mod.F90:330 Failure  - Passing error in return code
+
+20250827 174853.625 ERROR            PET0003 MED:src/addon/NUOPC/src/NUOPC_ModelBase.F90:2207 Failure  - Passing error in return code
+
+20250827 174853.625 ERROR            PET0003 ESM0001:src/addon/NUOPC/src/NUOPC_Driver.F90:3709 Failure  - Phase 'med_phases_prep_ocn_avg' Run for modelComp 1 did not return ESMF_SUCCESS
+
+20250827 174853.625 ERROR            PET0003 ESM0001:src/addon/NUOPC/src/NUOPC_Driver.F90:3947 Failure  - Passing error in return code
+
+20250827 174853.625 ERROR            PET0003 ESM0001:src/addon/NUOPC/src/NUOPC_Driver.F90:3623 Failure  - Passing error in return code
+
+20250827 174853.625 ERROR            PET0003 ensemble:src/addon/NUOPC/src/NUOPC_Driver.F90:3709 Failure  - Phase 'RunPhase1' Run for modelComp 1 did not return ESMF_SUCCESS
+
+20250827 174853.625 ERROR            PET0003 ensemble:src/addon/NUOPC/src/NUOPC_Driver.F90:3947 Failure  - Passing error in return code
+
+20250827 174853.625 ERROR            PET0003 ensemble:src/addon/NUOPC/src/NUOPC_Driver.F90:3623 Failure  - Passing error in return code
+
+20250827 174853.625 ERROR            PET0003 esmApp.F90:147 Failure  - Passing error in return code
+
+20250827 174853.625 INFO             PET0003  Finalizing ESMF with endflag==ESMF_END_ABORT
+```
+
+[`med_phases_prep_ocn_mod`](https://github.com/ACCESS-NRI/CMEPS/blob/aeb81084f338b06b4b9ad94dbb9ee39208f2d74d/mediator/med_phases_prep_ocn_mod.F90): calls [NaN checker](https://github.com/ACCESS-NRI/CMEPS/blob/aeb81084f338b06b4b9ad94dbb9ee39208f2d74d/mediator/med_phases_prep_ocn_mod.F90#L328) in [`med_methods_mod`](https://github.com/ACCESS-NRI/CMEPS/blob/aeb81084f338b06b4b9ad94dbb9ee39208f2d74d/mediator/med_methods_mod.F90#L2606). `med_methods_mod` also has the tools to load the data
+
+Why is it only `Foxx_evap` and `Foxx_sen` that have NaNs? 
