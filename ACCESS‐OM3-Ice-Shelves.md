@@ -152,4 +152,8 @@ i.e. something wrong with evaporation and sensible flux.
 
 Idea: set to zero from MOM side? But sensible flux under ice shelves is nonzero when it melts. evap should be zero, though.
 
-Is this default value thing relevant? https://github.com/ACCESS-NRI/CMEPS/blob/aeb81084f338b06b4b9ad94dbb9ee39208f2d74d/ufs/ccpp/data/MED_typedefs.F90#L13
+Is this default value thing relevant? It seems like UFS not CESM mode? https://github.com/ACCESS-NRI/CMEPS/blob/aeb81084f338b06b4b9ad94dbb9ee39208f2d74d/ufs/ccpp/data/MED_typedefs.F90#L13
+
+CESM mode: if ustar is zero this could explain why evap and sen are NaNs: https://github.com/ACCESS-NRI/CMEPS/blob/aeb81084f338b06b4b9ad94dbb9ee39208f2d74d/cesm/flux_atmocn/shr_flux_mod.F90#L441
+
+Default maybe set here?     [if (is_local%wrap%comp_present(compocn)) defaultMasks(compocn,:) = 0](https://github.com/ACCESS-NRI/CMEPS/blob/aeb81084f338b06b4b9ad94dbb9ee39208f2d74d/mediator/med_internalstate_mod.F90#L672)
