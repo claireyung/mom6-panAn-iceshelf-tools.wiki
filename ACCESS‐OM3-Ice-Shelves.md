@@ -100,6 +100,16 @@ Why is it only `Foxx_evap` and `Foxx_sen` that have NaNs?
 
 Note these [are computed in MED ](https://github.com/ACCESS-NRI/CMEPS/blob/aeb81084f338b06b4b9ad94dbb9ee39208f2d74d/mediator/fd_cesm.yaml#L1007)
 
+Idea: set to zero from MOM side? But sensible flux under ice shelves is nonzero when it melts. evap should be zero, though.
+
+Is this default value thing relevant? It seems like UFS not CESM mode? https://github.com/ACCESS-NRI/CMEPS/blob/aeb81084f338b06b4b9ad94dbb9ee39208f2d74d/ufs/ccpp/data/MED_typedefs.F90#L13
+
+CESM mode: if ustar is zero this could explain why evap and sen are NaNs: https://github.com/ACCESS-NRI/CMEPS/blob/aeb81084f338b06b4b9ad94dbb9ee39208f2d74d/cesm/flux_atmocn/shr_flux_mod.F90#L441
+
+Default maybe set here?     [if (is_local%wrap%comp_present(compocn)) defaultMasks(compocn,:) = 0](https://github.com/ACCESS-NRI/CMEPS/blob/aeb81084f338b06b4b9ad94dbb9ee39208f2d74d/mediator/med_internalstate_mod.F90#L672)
+
+
+## Try: `mesh_atm`
 Tried to replace mesh_atm with the masked mesh instead of no mask
 -> now it runs again (as it did when mesh_ocn and mesh_mask were open in the cavities)
 but get similar error
@@ -150,10 +160,43 @@ MOM_forcing_type, forcing_SinglePointPrint: heat_content_massin =             Na
 ```
 i.e. something wrong with evaporation and sensible flux.
 
-Idea: set to zero from MOM side? But sensible flux under ice shelves is nonzero when it melts. evap should be zero, though.
+## Try: `MED_attributes:: check_for_nans = .false.`
 
-Is this default value thing relevant? It seems like UFS not CESM mode? https://github.com/ACCESS-NRI/CMEPS/blob/aeb81084f338b06b4b9ad94dbb9ee39208f2d74d/ufs/ccpp/data/MED_typedefs.F90#L13
-
-CESM mode: if ustar is zero this could explain why evap and sen are NaNs: https://github.com/ACCESS-NRI/CMEPS/blob/aeb81084f338b06b4b9ad94dbb9ee39208f2d74d/cesm/flux_atmocn/shr_flux_mod.F90#L441
-
-Default maybe set here?     [if (is_local%wrap%comp_present(compocn)) defaultMasks(compocn,:) = 0](https://github.com/ACCESS-NRI/CMEPS/blob/aeb81084f338b06b4b9ad94dbb9ee39208f2d74d/mediator/med_internalstate_mod.F90#L672)
+Initialises, but now crashes with latent also a nan.
+ 
+```
+MOM_forcing_type, forcing_SinglePointPrint: Called from applyBoundaryFluxesInOut (grounding)
+MOM_forcing_type, forcing_SinglePointPrint: latent_evap_diag =             NaN
+MOM_forcing_type, forcing_SinglePointPrint: lon,lat =      -7.796E+01     -7.584E+01
+MOM_forcing_type, forcing_SinglePointPrint: ustar =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: latent_fprec_diag =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: latent_frunoff_diag =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: tau_mag =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: latent_frunoff_glc_diag =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: buoy is not associated.
+MOM_forcing_type, forcing_SinglePointPrint: sw =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: sens =             NaN
+MOM_forcing_type, forcing_SinglePointPrint: evap =             NaN
+MOM_forcing_type, forcing_SinglePointPrint: sw_vis_dir =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: sw_vis_dif =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: lprec =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: sw_nir_dir =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: fprec =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: vprec =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: sw_nir_dif =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: lw =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: seaice_melt =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: seaice_melt_heat =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: latent =             NaN
+MOM_forcing_type, forcing_SinglePointPrint: latent_evap_diag =             NaN
+MOM_forcing_type, forcing_SinglePointPrint: p_surf =       1.420E+07
+MOM_forcing_type, forcing_SinglePointPrint: salt_flux =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: latent_fprec_diag =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: latent_frunoff_diag =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: BBL_tidal_dis =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: ustar_tidal =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: latent_frunoff_glc_diag =       0.000E+00
+MOM_forcing_type, forcing_SinglePointPrint: lrunoff =       0.000E+00
+...
+FATAL from PE     0: NaN in input field of reproducing_EFP_sum(_2d).
+```
