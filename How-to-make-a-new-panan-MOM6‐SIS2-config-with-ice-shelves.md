@@ -246,6 +246,8 @@ We add the following to `MOM_override_IS`, which we will remove later
 #override MIXEDLAYER_RESTRAT = True
 #override HMIX_MIN = 10.0
 #override SAVE_INITIAL_CONDS = True
+#override BULK_RI_ML = 0.05
+
 ```
 Also replace the `TOPO_CONFIG` that we changed earlier back to `TOPO_CONFIG = "file"` and make sure the `TOPO_FILE` is for the whole continent (`topog_Charrassin_nocavity_cropped.nc`) and so is `ICE_THICKNESS_FILE` = `SURFACE_PRESSURE_FILE` = `ice_thickness_Charrassin_regridded_cropped_add_area.nc`
 
