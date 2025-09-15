@@ -1,3 +1,44 @@
+# Code changes to MOM6 to make MOM6-NUOPC ice shelves work
+
+Diff (including working out etc, and with undesirable making stuff public - [diff](https://github.com/ACCESS-NRI/MOM6/compare/6fcb1c25cbcd3762df9125c59f47f9afcce203dd...claireyung:MOM6:access-nri-iceshelfdev#diff-56453ad5079d638869d5f79424c60541ab82af9b45f062d8960aaea00ceaec06R399))
+
+## 1. FATAL -> WARNING
+
+- Ocean nuopc mesh mask not matching MOM6 ocean mask needs to be allowed, see [here](https://github.com/ACCESS-NRI/MOM6/compare/6fcb1c25cbcd3762df9125c59f47f9afcce203dd...claireyung:MOM6:access-nri-iceshelfdev#diff-68076a5015442fbab97fced84c6d2c139c715798d26b7e0fe0c542bab0b3c1d6R1341). We replace with a warning instead of fatal error.
+```
+        call MOM_error(WARNING, err_msg)
+```
+
+## 2. `So_omask` export in MOM nuopc cap
+
+- Needed to change the `So_omask` export (`omask` variable) in `mom_export` subroutine of `mom_cap_methods.F90`: see [here](https://github.com/ACCESS-NRI/MOM6/compare/6fcb1c25cbcd3762df9125c59f47f9afcce203dd...claireyung:MOM6:access-nri-iceshelfdev#diff-daec6b77da203950f8789b1ce9ceb53ed29d0a2aad70aaafcac4b316f7e18b6aR684)
+
+```
+      omask(i,j) =  nint(ocean_grid%mask2dT(ig,jg)) - ceiling(ocean_state%ice_shelf_CSp%ISS%hmask(ig,jg))
+
+```
+
+- Needed to make `ocean_state_type` public in `mom_ocean_model_nuopc.F90` (see [here](https://github.com/ACCESS-NRI/MOM6/compare/6fcb1c25cbcd3762df9125c59f47f9afcce203dd...claireyung:MOM6:access-nri-iceshelfdev#diff-56453ad5079d638869d5f79424c60541ab82af9b45f062d8960aaea00ceaec06R136))
+
+- also needed to make `ice_shelf_CS` contents public (see [here](https://github.com/ACCESS-NRI/MOM6/compare/6fcb1c25cbcd3762df9125c59f47f9afcce203dd...claireyung:MOM6:access-nri-iceshelfdev#diff-1dd219c57b3c7b3d77ec343cc9d8fde73d1d8ec533e5a9fa1d272649ec01a868R89))
+
+- The subroutine `State_SetExport` also usees the ocean grid mask, applying a mask again. Doesn't do anything really, and I didn't need to change it.
+
+- Potentially other places need this mask too. E.g. `So_t` currently has ocean in the cavities.... but it doesn't seem to be a problem because `So_omask` is correct.
+
+## 3. Correctly initialising ice shelf in MOM nuopc cap
+
+- use `initialize_ice_shelf_fluxes` and `initialize_ice_shelf_forces` not just `initialize_ice_shelf`. MOM6 FMS cap just uses the fluxes and forces one but if I did only those I got a segfault. See [here](https://github.com/ACCESS-NRI/MOM6/compare/6fcb1c25cbcd3762df9125c59f47f9afcce203dd...claireyung:MOM6:access-nri-iceshelfdev#diff-56453ad5079d638869d5f79424c60541ab82af9b45f062d8960aaea00ceaec06R399)
+
+## 4. Ensuring timesteps dropped 
+-> incl. `DTBT_RESET_PERIOD`
+-> sea ice thermodynamic timestep (dropped coupling timestep to 150)
+
+
+
+***
+
+# old
 Keeping notes of what I try
 <img width="1133" height="624" alt="Screenshot 2025-08-27 at 6 14 16 pm" src="https://github.com/user-attachments/assets/e592aa89-9b87-448c-9ead-c8d287c06869" />
 ^^ want NUOPC to just know about sea ice covered ocean. But NUOPC talks directly to MOM6, unlike FMS->SIS2->MOM6.
