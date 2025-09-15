@@ -247,7 +247,7 @@ We add the following to `MOM_override_IS`, which we will remove later
 #override HMIX_MIN = 10.0
 #override SAVE_INITIAL_CONDS = True
 ```
-Also replace the `TOPO_CONFIG` that we changed earlier back to `TOPO_CONFIG = "file"` and make sure the `TOPO_FILE` is for the whole continent.
+Also replace the `TOPO_CONFIG` that we changed earlier back to `TOPO_CONFIG = "file"` and make sure the `TOPO_FILE` is for the whole continent (`topog_Charrassin_nocavity_cropped.nc`) and so is `ICE_THICKNESS_FILE` = `SURFACE_PRESSURE_FILE` = `ice_thickness_Charrassin_regridded_cropped_add_area.nc`
 
 Run the model again with these parameters (`payu sweep` first). This should create a file `MOM_IC.nc` or several of them if the model is big. The model might run in layer mode but it also might crash. 
 
