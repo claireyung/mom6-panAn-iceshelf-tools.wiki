@@ -1,4 +1,17 @@
+Working ACCESS-rOM3 ice shelf config: 
+- With `INT_TIDE_DISSIPATION`: https://github.com/claireyung/access-om3-configs/tree/ice_shelf_panan-nancheck3-150925files-withtidalmix
+- Without `INT_TIDE_DISSIPATION`: https://github.com/claireyung/access-om3-configs/tree/ice_shelf_panan-nancheck3-150925files-notidalmix
+
+Important:
+- Removing unconnected cells from both sea ice and ocean is important for stability, otherwise it blows up - see how I did it here https://github.com/claireyung/mom6-panAn-iceshelf-tools/blob/main/generate-draft/process-topo-8k-minimal-topoedited.ipynb
+- For running from cold start, need `input_filename = 'n'` in `input.nml`, and a small timestep (~150) for both MOM and `nuopc.runseq`. Also probbaly need smaller time (e.g. 10 days) since 1 month won't run in the walltime limit with that small a timestep.
+- Once running, comment out `input_filename = 'n'`, increase timestep to 300 and run for 21 days.
+- Then increase timestep to 450 and run monthly.
+- Need custom MOM6 with some hacks: https://github.com/ACCESS-NRI/MOM6/issues/29
+
 # Code changes to MOM6 to make MOM6-NUOPC ice shelves work
+
+See this issue!! https://github.com/ACCESS-NRI/MOM6/issues/29
 
 Diff (including working out etc, and with undesirable making stuff public - [diff](https://github.com/ACCESS-NRI/MOM6/compare/6fcb1c25cbcd3762df9125c59f47f9afcce203dd...claireyung:MOM6:access-nri-iceshelfdev#diff-56453ad5079d638869d5f79424c60541ab82af9b45f062d8960aaea00ceaec06R399))
 
