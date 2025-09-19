@@ -284,3 +284,13 @@ Common issues that get disguised by unhelpful MOM error messages like "saturatio
 
 <img width="474" height="360" alt="image" src="https://github.com/user-attachments/assets/2183b695-231b-4d9b-a0f3-6b22501a67ae" />
 
+## 14. Add iceberg runoff and internal tide dissipation
+Runoff from Christina's script
+
+Tides here: https://github.com/claireyung/mom6-panAn-iceshelf-tools/blob/main/generate-draft/tidal_roughness_extrap.ipynb
+
+Config here: https://github.com/claireyung/mom6-panan/tree/1_12_IS_ALE_ICB
+
+Also tested starting with cold ICs (freezing point + 0.1deg) - https://github.com/claireyung/mom6-panAn-iceshelf-tools/blob/main/initial-conditions/ACCESSOM2_IC_andCOLD_into_8km_grid.ipynb
+
+Ideally this config should also have unconnected cells removed (as was crashing my ACCESS-rOM3 model). This needs to be done for both the ocean and sea ice topos/masks and ice sheet is the residual: https://github.com/claireyung/mom6-panAn-iceshelf-tools/blob/main/generate-draft/process-topo-8k-minimal-topoedited.ipynb
