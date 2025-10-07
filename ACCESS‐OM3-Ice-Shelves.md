@@ -1,4 +1,5 @@
 Working ACCESS-rOM3 ice shelf config: 
+- Draft PR for access-om3-configs: https://github.com/ACCESS-NRI/access-om3-configs/pull/814
 - With `INT_TIDE_DISSIPATION`: https://github.com/claireyung/access-om3-configs/tree/ice_shelf_panan-nancheck3-150925files-withtidalmix
 - Without `INT_TIDE_DISSIPATION`: https://github.com/claireyung/access-om3-configs/tree/ice_shelf_panan-nancheck3-150925files-notidalmix
 
