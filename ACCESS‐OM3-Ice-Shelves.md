@@ -1,7 +1,7 @@
-Working ACCESS-rOM3 ice shelf config: 
-- Draft PR for access-om3-configs: https://github.com/ACCESS-NRI/access-om3-configs/pull/814
-- With `INT_TIDE_DISSIPATION`: https://github.com/claireyung/access-om3-configs/tree/ice_shelf_panan-nancheck3-150925files-withtidalmix
-- Without `INT_TIDE_DISSIPATION`: https://github.com/claireyung/access-om3-configs/tree/ice_shelf_panan-nancheck3-150925files-notidalmix
+## Working ACCESS-rOM3 ice shelf configs: 
+- Draft PR for access-om3-configs (NOT SCIENCE-READY!): https://github.com/ACCESS-NRI/access-om3-configs/pull/814
+- With `INT_TIDE_DISSIPATION`/`READ_TIDEAMP`: https://github.com/claireyung/access-om3-configs/tree/ice_shelf_panan-nancheck3-150925files-withtidalmix
+- Without `INT_TIDE_DISSIPATION`/`READ_TIDEAMP`: https://github.com/claireyung/access-om3-configs/tree/ice_shelf_panan-nancheck3-150925files-notidalmix
 
 **Important**: 
 - Removing unconnected cells from both sea ice and ocean is important for stability, otherwise it blows up - see how I did it here https://github.com/claireyung/mom6-panAn-iceshelf-tools/blob/main/generate-draft/process-topo-8k-minimal-topoedited.ipynb
