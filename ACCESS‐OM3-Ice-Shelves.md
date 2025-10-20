@@ -1,5 +1,6 @@
 ## Working ACCESS-rOM3 ice shelf configs: 
 - Draft PR for access-om3-configs (NOT SCIENCE-READY!): https://github.com/ACCESS-NRI/access-om3-configs/pull/814
+- Current spin up: https://github.com/claireyung/access-om3-configs/tree/dev-MC_4km_jra_ryf%2Bregionalpanan%2Bisf%2Bnofrazilshelf%2Btide
 - With `INT_TIDE_DISSIPATION`/`READ_TIDEAMP`: https://github.com/claireyung/access-om3-configs/tree/ice_shelf_panan-nancheck3-150925files-withtidalmix
 - Without `INT_TIDE_DISSIPATION`/`READ_TIDEAMP`: https://github.com/claireyung/access-om3-configs/tree/ice_shelf_panan-nancheck3-150925files-notidalmix
 
