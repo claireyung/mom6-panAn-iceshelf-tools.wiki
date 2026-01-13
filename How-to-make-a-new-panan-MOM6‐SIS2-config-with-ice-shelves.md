@@ -289,8 +289,12 @@ Runoff from Christina's script
 
 Tides here: https://github.com/claireyung/mom6-panAn-iceshelf-tools/blob/main/generate-draft/tidal_roughness_extrap.ipynb
 
-Config here: https://github.com/claireyung/mom6-panan/tree/1_12_IS_ALE_ICB
+Config here: https://github.com/claireyung/mom6-panan/tree/1_12_IS_ALE_ICB (this is the latest one before I swapped to ACCESS-OM3/NUOPC, though I wasn't totally happy with the iceberg runoff yet)
 
 Also tested starting with cold ICs (freezing point + 0.1deg) - https://github.com/claireyung/mom6-panAn-iceshelf-tools/blob/main/initial-conditions/ACCESSOM2_IC_andCOLD_into_8km_grid.ipynb
 
-Ideally this config should also have unconnected cells removed (as was crashing my ACCESS-rOM3 model). This needs to be done for both the ocean and sea ice topos/masks and ice sheet is the residual: https://github.com/claireyung/mom6-panAn-iceshelf-tools/blob/main/generate-draft/process-topo-8k-minimal-topoedited.ipynb
+Ideally, this config should also have unconnected cells removed from the input files (as that was crashing my ACCESS-rOM3 model and requiring a small timestep). This needs to be done for both the ocean and sea ice topos/masks, since sea ice also doesn't like having unconnected cells, and ice sheet should be the residual between them. This is how the files were made in the OM3 version: https://github.com/claireyung/mom6-panAn-iceshelf-tools/blob/main/generate-draft/process-topo-8k-minimal-topoedited.ipynb
+
+Using the above files should also allow for `HARMONIC_VISC` to be turned off, leaving only `HARMONIC_BL_SCALE = 1`, which is more correct for calculating the viscosity in the interior ocean but retaining its ability to suppress velocities in vanished layers (see [Yung et al. 2025 preprint](https://essopenarchive.org/users/1005425/articles/1366578-assessment-of-a-finite-volume-discretization-of-the-horizontal-pressure-gradient-force-beneath-sloping-ice-shelves) for more details on this method.
+
+There are also other MOM6 [code](https://github.com/ACCESS-NRI/MOM6/pull/38) and [config](https://github.com/ACCESS-NRI/access-om3-configs/pull/814) updates, such as the melt parameterisation sampling and distribution, [tidal velocity amplitude](https://github.com/claireyung/mom6-panAn-iceshelf-tools/issues/42), [frazil](https://github.com/claireyung/mom6-panAn-iceshelf-tools/issues/43), [initial conditions](https://github.com/claireyung/mom6-panAn-iceshelf-tools/issues/45), recent GFDL bug fixes and other parameters that have been improved in the ACCESS-OM3 version of the model that have not been copied to the MOM6-SIS2 version yet.
