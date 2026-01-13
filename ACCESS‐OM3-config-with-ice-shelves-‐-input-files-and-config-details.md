@@ -110,7 +110,7 @@ module use /g/data/vk83/modules
 module load payu
 payu clone --new-branch expt --branch dev-MC_4km_jra_ryf+regionalpanan+isf https://github.com/ACCESS-NRI/access-om3-configs dev-MC_4km_jra_ryf+regionalpanan+isf
 ```
-This config has ice shelf parameters, links to input files, `diag_table` with diagnostics for ice shelves (make sure to save the `e` variable for plotting, and the `ice_shelf_model` diagnostics e.g. `melt_rate`), and modified runoff streams files `drof.streams.xml` without the liquid runoff file (remove the [`FRIVER` related lines](https://github.com/ACCESS-NRI/access-om3-configs/issues/728)). You can update `config.yaml` with the correct project, shortpath, input files etc. You may need to update other files elsewhere, e.g. initial conditions, topo file etc.
+This config has ice shelf parameters, links to input files, `diag_table` with diagnostics for ice shelves (make sure to save the `e` variable for plotting, and the `ice_shelf_model` diagnostics e.g. `melt_rate`), and modified runoff streams files `drof.streams.xml` without the liquid runoff file (remove the [`FRIVER` related lines](https://github.com/ACCESS-NRI/access-om3-configs/issues/728)). You can update `config.yaml` with the correct project, shortpath, input files etc. You may need to update other files elsewhere, e.g. in `MOM_input` the initial conditions, topo file etc, tidal amplitude file (see step 13 and turn `READ_TIDEAMP = False` for now), and other grid-related files in `ice_in`, `nuopc.runconfig`, `drof_in`, `datm_in`. If changing layout, it might be easiest to not use a mask table and just use the automatic layout method.
 
 Alternatively, you could start with a non-ice shelf config and modify it. See section 9 for ice shelf-related parameters I recommend.
 
@@ -262,6 +262,8 @@ While it is running, you can track the progress with
 tail -f work/log/ocn.log
 ```
 And if it crashes `access-om3.err` will give the error message. 
+
+If you want to run month 2, you can increase the timestep as it should be more stable (monitor the maxCFL in the `ocn.log` file). To restart, you will also need to remove the `input_filename = 'n'` line in `input.nml`. See more run instructions [here](https://access-om3-configs.access-hive.org.au/pr-previews/573/configurations/pan-Antartic/run_panan_isf/) 
 
 ### 13. Other files
 We also use tidal velocity files for the internal tide mixing and melt parameterisation - https://github.com/claireyung/mom6-panAn-iceshelf-tools/blob/claire_working/generate-draft/tidal_roughness_extrap.ipynb and extrapolate the roughness file outside the cavities southward down to the critical latitude. The file outside the cavity can be generated with [om3-scripts](https://access-om3-configs.access-hive.org.au/pr-previews/573/configurations/pan-Antartic/Detailedpananinstructions/)
