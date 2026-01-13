@@ -247,21 +247,21 @@ Run the model again with these parameters (`payu sweep` first). This should crea
 
 ### 11. File making, again
 
-Using the initialised model, we can now make topography files, ice files and FMS files without a grounding line, as done in [this notebook](https://github.com/claireyung/mom6-panAn-iceshelf-tools/blob/main/generate-draft/process-topo-8k-minimal-topoedited.ipynb). I haven't tested the sensitivity of parameters, but masking `MOM_IC.h.sum('Layer')>5` gives only floating ocean. Make sure to remove unconnected cells again. Save these new files, and then regenerate the nuopc coupler input using step 5 
+Using the initialised model, we can now make topography files, ice files and nuopc mesh and runoff files without a grounding line, as done in [this notebook](https://github.com/claireyung/mom6-panAn-iceshelf-tools/blob/main/generate-draft/process-topo-8k-minimal-topoedited.ipynb). I haven't tested the sensitivity of parameters, but masking `MOM_IC.h.sum('Layer')>5` gives only floating ocean. Make sure to remove unconnected cells again. Save these new files, and then regenerate the nuopc coupler input using step 5 
 > [!IMPORTANT]
-> Use the sea ice topography when generating the FMS input!
-> If you have a nonzero masking depth in `MOM_input` or `SIS_input` it might affect the mask, make sure the masks are all consistent. Sea ice mask should equal `ocean_mask` out of the FMS grid maker, and sea ice coverage plus ice sheet coverage should exactly equal ocean coverage.
+> Use the sea ice topography when generating the nuopc mask!
+> If you have a nonzero masking depth in `MOM_input`it might affect the mask, make sure the masks are all consistent. Sea ice coverage plus ice sheet coverage should exactly equal ocean coverage - you can check this with `ocean_geometry.nc` and `access-om3.cice.static.nc`
 
 ### 12. Run for real in ALE mode!
-Update the file paths in your `MOM_input` to use these files with no grounding line, and remove the lines that say to use `layer` mode that we added in step 10. Might need to update the `config.yaml` to point to the files.
+Update the file paths in your `MOM_input` to use these files with no grounding line, and remove the lines that say to use `layer` mode that we added in step 10. Might need to update the `config.yaml` to point to the new files.
 
-Think carefully about the timestep, `DT=150` and `DT_THERM = 150` is usually pretty safe at the start with `nuopc.runseq` also having the coupling timestep, make sure `DT_BT_RESET_PERIOD` isn't hardcoded to be something large. It's quite an unstable model at the start. The sea ice timestep ratio `ndtd` may also be helpful
+Think carefully about the timestep as it's quite unstable from rest -- `DT=150` and `DT_THERM = 150` is usually pretty safe at the start with `nuopc.runseq` also having the coupling timestep which needs to be made the same time, and make sure `DT_BT_RESET_PERIOD` isn't hardcoded to be something large. Increasing the sea ice timestep ratio `ndtd` may also be helpful if you get sea ice errors.
 
 While it is running, you can track the progress with 
 ```
 tail -f work/log/ocn.log
 ```
-And if it crashes `access-om3.err` will give the error message. 
+And if it crashes `access-om3.err` will give the error message.
 
 If you want to run month 2, you can increase the timestep as it should be more stable (monitor the maxCFL in the `ocn.log` file). To restart, you will also need to remove the `input_filename = 'n'` line in `input.nml`. See more run instructions [here](https://access-om3-configs.access-hive.org.au/pr-previews/573/configurations/pan-Antartic/run_panan_isf/) 
 
@@ -277,7 +277,7 @@ Common issues that get disguised by unhelpful MOM error messages like "saturatio
 - have a look at the `ocean_geometry` file and `MOM_IC` files to check things are what you expected. Check the `work/INPUT` that the paths to the files is correct.
 - check the masking coverage of ice/sea ice/ocean
 
-Alternatively, you might have a [random segfault](https://github.com/ACCESS-NRI/access-om3-configs/issues/863) that goes away if you try again.
+Alternatively, you might have a [random segfault](https://github.com/ACCESS-NRI/access-om3-configs/issues/863) that goes away if you simply submit the job again.
 
 <img width="474" height="360" alt="image" src="https://github.com/user-attachments/assets/2183b695-231b-4d9b-a0f3-6b22501a67ae" />
 
