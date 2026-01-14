@@ -12,6 +12,8 @@ As in the ACCESS-OM3 25km version, we use GEBCO 2024 data to create the bathymet
 
 _Steps used to make input files for the ACCESS-OM3 ice shelf pan-Antarctic model._
 
+Please note that file names refer to those made in the https://github.com/claireyung/mom6-panAn-iceshelf-tools/ repo. They have been moved and renamed in [this issue](https://github.com/ACCESS-NRI/access-om3-configs/issues/880).
+
 ### 1. Grid
 The first step is to generate a supergrid. We used the [ocean_model_grid_generator](https://github.com/ACCESS-NRI/ocean_model_grid_generator). Something like the following would generate a global grid at 1/12th resolution with a transition from Mercator to fixed latitude at 75S and no shifted South Pole. These can require a lot of memory, so a PBS or interactive PBS job is a good idea:
 
