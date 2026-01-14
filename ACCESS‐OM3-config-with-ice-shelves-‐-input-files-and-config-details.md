@@ -100,7 +100,7 @@ python3 generate_rof_weights.py --mesh-filename=/g/data/x77/cy8964/mom6/input/in
 ```
 
 > [!IMPORTANT]
-> When we run the model for real, we need to make sure the **exact sea ice** topography is used for making the coupling mesh files (i.e. the topography file but with 0s or NaNs in the ice shelf cavities, since we don't want sea ice or atmospheric fluxes in there). For now it doesn't really matter, since we will regenerate the file later. **is this still needed??**
+> When we run the model for real, we need to make sure the exact **sea ice** topography is used for making the coupling mesh files (i.e. the topography file but with 0s or NaNs in the ice shelf cavities, since we don't want sea ice or atmospheric fluxes in there). For now it doesn't really matter, since we will regenerate the file later. So we could probably get away with using the version of the file for the no ice shelf configuration here and replace it later.
 
 Copy these files to your input directory.
 
